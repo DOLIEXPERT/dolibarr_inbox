@@ -79,6 +79,7 @@
 		"copy": ["copy", "outline"],
 		"settings": ["settings", "outline"],
 		"user-plus": ["user-plus", "outline"],
+		"users-plus": ["users-plus", "outline"],
 		"contact-card": ["id", "outline"],
 		"lock": ["lock", "outline"],
 		"multi": ["stack-2", "outline"],
