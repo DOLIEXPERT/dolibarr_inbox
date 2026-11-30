@@ -157,4 +157,20 @@ class InboxImapConnectorTest extends InboxTestCase
 		$this->assertSame('junk', InboxImapConnector::guessRole('Spam'));
 		$this->assertSame('trash', InboxImapConnector::guessRole('x', array('\\trash')));
 	}
+
+	/**
+	 * Path of a special folder created by inbox: under the common prefix, else plain, unknown prefix = both
+	 *
+	 * @return void
+	 */
+	public function testPathsForRole()
+	{
+		$prefixed = array(array('path' => 'INBOX', 'delimiter' => '.'), array('path' => 'INBOX.Sent', 'delimiter' => '.'));
+		$this->assertSame(array('INBOX.Archives'), InboxImapConnector::pathsForRole($prefixed, 'archive'));
+		$plain = array(array('path' => 'INBOX', 'delimiter' => '/'), array('path' => 'Sent', 'delimiter' => '/'), array('path' => 'INBOX/Work', 'delimiter' => '/'));
+		$this->assertSame(array('Junk'), InboxImapConnector::pathsForRole($plain, 'junk'));
+		$alone = array(array('path' => 'INBOX', 'delimiter' => '.'));
+		$this->assertSame(array('Drafts', 'INBOX.Drafts'), InboxImapConnector::pathsForRole($alone, 'drafts'));
+		$this->assertSame(array(), InboxImapConnector::pathsForRole($prefixed, 'inbox'));
+	}
 }
