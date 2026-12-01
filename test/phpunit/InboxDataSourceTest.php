@@ -159,6 +159,13 @@ class InboxDataSourceTest extends InboxTestCase
 		$this->assertSame('Lyon', $found['data']['town'], 'one header per field');
 		$this->assertArrayNotHasKey('password', $found['data'], 'unknown keys left out');
 
+		// 1.168.0: address complement, country and delivery address, keys of a quote form
+		$json = '{"id":"53","email":"y@client.inbox-test.invalid","siren":"31191592000020","address":"12 rue X","address2":"Bât. B","zip":"85000","town":"La Roche",'
+			.'"country":"FR","same_address":"0","delivery_address":"ZI du Moulin","delivery_zip":"85300","delivery_town":"Challans","delivery_country":"FR"}';
+		$found = $sources->detectRaw(self::head("X-Data-Form: ".$json."\r\n"), self::SITE);
+		$this->assertSame(array('ref' => '53', 'email' => 'y@client.inbox-test.invalid', 'siren' => '31191592000020', 'address' => '12 rue X', 'address2' => 'Bât. B', 'zip' => '85000',
+			'town' => 'La Roche', 'country' => 'FR', 'delivery_address' => 'ZI du Moulin', 'delivery_zip' => '85300', 'delivery_town' => 'Challans', 'delivery_country' => 'FR'), $found['data']);
+
 		// The address of the requester in the JSON only
 		$found = $sources->detectRaw(self::head('X-Data-Form: {"email":"jane@client.inbox-test.invalid","company":"Acme"}'."\r\n"), self::SITE);
 		$this->assertSame('jane@client.inbox-test.invalid', $found['email']);

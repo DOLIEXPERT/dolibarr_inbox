@@ -255,6 +255,115 @@ class InboxLeadTest extends InboxTestCase
 	}
 
 	/**
+	 * 1.168.0: data of a quote form, SIREN or SIRET told by its length, address complement, country, delivery address
+	 *
+	 * @return void
+	 */
+	public function testSourceData()
+	{
+		$this->assertSame(array('idprof2' => '31191592000020'), InboxLead::profIds('311 915 920 00020'));
+		$this->assertSame(array('idprof1' => '311915920'), InboxLead::profIds('311915920'));
+		$this->assertSame(array('idprof1' => 'B12345678'), InboxLead::profIds('B12345678'), 'another id stays the id 1');
+		$this->assertSame(array(), InboxLead::profIds(''));
+		$this->assertSame('12 rue X, Bât. B', InboxLead::joinAddress(' 12 rue X ', 'Bât. B'));
+		$this->assertTrue(InboxLead::sameAddress(array('address' => '12, Rue X', 'zipcode' => '85000', 'town' => 'LA ROCHE'), array('address' => '12 rue x', 'zip' => '85000', 'town' => 'La Roche')));
+		$this->assertFalse(InboxLead::sameAddress(array('address' => '12 rue X', 'zip' => '85000', 'town' => 'La Roche'), array('address' => '12 rue X', 'zip' => '85300', 'town' => 'La Roche')));
+
+		$fr = (int) $this->db->getRow("SELECT rowid FROM ".$this->db->prefix()."c_country WHERE code = 'FR'")->rowid;
+		list($row, $m) = $this->mail();
+		$m->bodyText = 'Demande de devis';
+		$row->requester_email = 'y@zzlead-teo.invalid';
+		$row->requester_name = 'Yohann PASQUIER';
+		$data = array('ref' => '53', 'email' => 'y@zzlead-teo.invalid', 'firstname' => 'Yohann', 'lastname' => 'PASQUIER', 'phone' => '02 51 99 49 98', 'company' => 'Zzlead Teo',
+			'siren' => '31191592000020', 'address' => '12 rue X', 'address2' => 'Bât. B', 'zip' => '85000', 'town' => 'La Roche', 'country' => 'FR',
+			'delivery_address' => 'ZI du Moulin', 'delivery_zip' => '85300', 'delivery_town' => 'Challans', 'delivery_country' => 'FR');
+		$row->source_data = json_encode($data);
+		$lead = new InboxLead($this->db);
+		$f = $lead->extract($row, $m);
+		$this->assertSame('31191592000020', $f['soc']['idprof2'][0]['value'], 'a SIRET in the field « siren »: id 2');
+		$this->assertSame('311915920', $f['soc']['idprof1'][0]['value'], 'its SIREN: id 1');
+		$this->assertSame('header', $f['soc']['idprof1'][0]['source']);
+		$this->assertSame('FR'.substr('0'.((12 + 3 * (311915920 % 97)) % 97), -2).'311915920', $f['soc']['tva_intra'][0]['value'], 'VAT computed');
+		$this->assertSame('12 rue X, Bât. B', $f['soc']['address'][0]['value']);
+		$this->assertSame((string) $fr, $f['soc']['country_id'][0]['value'], 'country of its ISO code');
+		$this->assertSame('ZI du Moulin', $f['delivery']['address'][0]['value']);
+		$this->assertSame('85300', $f['delivery']['zipcode'][0]['value']);
+		$this->assertSame('Challans', $f['delivery']['town'][0]['value']);
+		// The same address twice: no delivery address
+		$row->source_data = json_encode(array_merge($data, array('delivery_address' => '12 rue X, Bât. B', 'delivery_zip' => '85000', 'delivery_town' => 'La Roche')));
+		$this->assertSame(array(), $lead->extract($row, $m)['delivery']);
+
+		// Creation: the delivery address is a contact of the thirdparty, found again rather than made twice
+		$this->set('SOCIETE_CODECLIENT_ADDON', 'mod_codeclient_monkey');
+		$p = $this->db->prefix();
+		$box = $this->box(true, array('status' => InboxAccount::STATUS_ACTIVE));
+		(new InboxAccess($this->db))->grant($this->admin, $box->id, $this->admin->id, 0, 'manage');
+		$this->db->query("INSERT INTO ".$p."inbox_folder (fk_account, path, name, delimiter, role, status) VALUES (".((int) $box->id).", 'INBOX', 'INBOX', '.', 'inbox', 1)");
+		$folder = (int) $this->db->last_insert_id($p.'inbox_folder');
+		$this->db->query("INSERT INTO ".$p."inbox_mail (fk_account, fk_folder, remote_id, sort_key, message_id, date_mail, from_email, subject, size, date_index, requester_email, source_data) VALUES ("
+			.((int) $box->id).", ".$folder.", '1:2', 2, 'a2@lead.inbox-test.invalid', '".$this->db->idate(dol_now())."', 'shop@zzlead.invalid', 'Devis', 10, '".$this->db->idate(dol_now())."',"
+			." 'y@zzlead-teo.invalid', '".$this->db->escape(json_encode($data))."')");
+		$mail = $this->db->getRow("SELECT * FROM ".$p."inbox_mail WHERE rowid = ".((int) $this->db->last_insert_id($p.'inbox_mail')));
+		$delivery = array('address' => 'ZI du Moulin', 'zipcode' => '85300', 'town' => 'Challans', 'country_id' => (string) $fr);
+		$res = $lead->create($this->admin, $mail, array('name' => 'Zzlead Teo', 'address' => '12 rue X, Bât. B', 'zipcode' => '85000', 'town' => 'La Roche', 'country_id' => (string) $fr),
+			array('firstname' => 'Yohann', 'lastname' => 'ZZLEAD Pasquier'), array('customer' => 1), $delivery);
+		$this->assertIsArray($res, $lead->error);
+		$this->assertGreaterThan(0, $res['delivery']);
+		$c = $this->db->getRow("SELECT fk_soc, address, zip, town, fk_pays FROM ".$p."socpeople WHERE rowid = ".((int) $res['delivery']));
+		$this->assertSame(array((int) $res['soc'], 'ZI du Moulin', '85300', 'Challans', $fr), array((int) $c->fk_soc, $c->address, $c->zip, $c->town, (int) $c->fk_pays));
+		$this->assertSame($res['delivery'], $lead->deliveryContactOf($res['soc'], array('address' => 'zi du moulin', 'zip' => '85300', 'town' => 'CHALLANS')));
+		$made = true;
+		$this->assertSame($res['delivery'], $lead->deliveryContact($this->admin, $res['soc'], $delivery, $made), 'found again');
+		$this->assertFalse($made);
+		$this->assertSame(0, $lead->deliveryContact($this->admin, $res['soc'], array('address' => '12 rue X, Bât. B', 'zipcode' => '85000', 'town' => 'La Roche')), 'the address of the thirdparty');
+
+		// A proposal made from the mail: the delivery contact as contact « shipping », once
+		require_once DOL_DOCUMENT_ROOT.'/comm/propal/class/propal.class.php';
+		$propal = new class ($this->db) extends Propal {
+			/** @var array<int,array{0:int,1:string}> */
+			public $added = array();
+			/** @var array<int> */
+			public $shipping = array();
+
+			/**
+			 * @param int        $fk_socpeople Contact
+			 * @param int|string $type_contact Type
+			 * @param string     $source       Source
+			 * @param int        $notrigger    No trigger
+			 * @return int
+			 */
+			public function add_contact($fk_socpeople, $type_contact, $source = 'external', $notrigger = 0)
+			{
+				$this->added[] = array((int) $fk_socpeople, (string) $type_contact);
+				$this->shipping[] = (int) $fk_socpeople;
+				return 1;
+			}
+
+			/**
+			 * @param string $source Source
+			 * @param string $code   Code
+			 * @param int    $status Status
+			 * @return array<int>
+			 */
+			public function getIdContact($source, $code, $status = 0)
+			{
+				return $this->shipping;
+			}
+		};
+		$propal->id = 1;
+		$propal->socid = $res['soc'];
+		dol_include_once('/inbox/class/inboxcreate.class.php');
+		$create = new InboxCreate($this->db);
+		$this->assertSame($res['delivery'], $create->addDeliveryContact('propal', $propal, (int) $mail->rowid));
+		$this->assertSame(array(array($res['delivery'], 'SHIPPING')), $propal->added);
+		$this->assertSame(0, $create->addDeliveryContact('propal', $propal, (int) $mail->rowid), 'a contact « shipping » already there');
+
+		// Undone: both contacts and the thirdparty
+		$this->assertTrue($lead->undo($this->admin, $res['soc'], $res['contact'], $res['delivery']), $lead->error);
+		$this->assertFalse(is_object($this->db->getRow("SELECT rowid FROM ".$p."socpeople WHERE rowid = ".((int) $res['delivery']))));
+	}
+
+	/**
 	 * @return void
 	 */
 	public function testFormAndQuickCreation()
