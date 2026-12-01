@@ -7,7 +7,7 @@
 #   X.Y      a series: created from develop at the freeze (git push origin develop:X.Y), release candidate then
 #            published series. FIX only, each one merged back into develop (dev/merge-series.sh)
 #   stable   pointer on the highest version published, moved here (fast-forward only), never a branch of work
-#   rc, edge pointer on the newest X.Y (.github/workflows/rc.yml), build of develop (deploy.yml)
+#   rc       pointer on the newest X.Y (.github/workflows/rc.yml)
 # Publish: git tag vX.Y.Z origin/X.Y && git push origin vX.Y.Z. The tag must be the version of the descriptor and its
 # commit must be on the branch X.Y of the series.
 #

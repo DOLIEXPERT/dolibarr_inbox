@@ -1,5 +1,5 @@
 <!-- Title: « NEW: », « FIX: », « QUAL: », « SEC: », « DOC: » or « PERF: » then a short summary.
-Base branch: develop; a FIX may go on the branch X.Y of its series. Never stable, rc nor edge.
+Base branch: develop; a FIX may go on the branch X.Y of its series. Never stable nor rc.
 See .github/CONTRIBUTING.md. -->
 
 ## What changes

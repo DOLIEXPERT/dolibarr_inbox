@@ -3,7 +3,7 @@
 #     keyword deciding the version raised and the screenshots asked (pr-screenshots.yml);
 #   - develop: every keyword;
 #   - X.Y (1.135...): FIX or SEC only, a series receives fixes only;
-#   - any other branch (stable, rc, edge: moved by the CI only): refused.
+#   - any other branch (stable, rc: moved by the CI only): refused.
 # Drafts and Dependabot are skipped. The base branch can be changed on the PR without closing it (Edit, next to the
 # title): the check runs again.
 name: PR branch
@@ -52,5 +52,5 @@ jobs:
             exit 1
           fi
 
-          echo "::error::No pull request on the branch $PR_BASE: stable, rc and edge are moved by the CI only. Open it on develop, or on the branch X.Y of the series for a fix (change the base branch of the PR: Edit, next to the title). See $GUIDE"
+          echo "::error::No pull request on the branch $PR_BASE: stable and rc are moved by the CI only. Open it on develop, or on the branch X.Y of the series for a fix (change the base branch of the PR: Edit, next to the title). See $GUIDE"
           exit 1

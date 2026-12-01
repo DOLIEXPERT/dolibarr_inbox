@@ -24,7 +24,7 @@
 |---|---|---|
 | `develop` | everything (NEW, FIX, QUAL...) | the next versions, version raised at each NEW / FIX |
 | `X.Y` | **FIX only** | a series: created from develop at the freeze, release candidate, then published series |
-| `stable`, `rc`, `edge` | nothing (moved by the CI) | highest published version; newest `X.Y`; build of develop without `dev/` nor `test/` |
+| `stable`, `rc` | nothing (moved by the CI) | highest published version; newest `X.Y` |
 
 1. **Freeze** (a candidate is wanted): `git push origin develop:1.135` (the version of develop at that time). `rc`
    moves on it (`.github/workflows/rc.yml`).

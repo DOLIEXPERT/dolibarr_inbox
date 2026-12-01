@@ -9,7 +9,7 @@ alike, and the checklist before a pull request.
 |---|---|
 | a new feature (NEW), an improvement of the code (QUAL, PERF), documentation (DOC) | `develop` |
 | a fix (FIX, SEC) | `develop`, or the branch `X.Y` of the series it concerns (`1.135`...) when that series needs it |
-| anything | never `stable`, `rc` nor `edge`: they are moved by the CI only |
+| anything | never `stable` nor `rc`: they are moved by the CI only |
 
 | Branch | What it is |
 |---|---|
@@ -17,7 +17,6 @@ alike, and the checklist before a pull request.
 | `X.Y` | a series: created from develop at the freeze, release candidate, then published versions. **Fixes only**; each fix is merged back into develop by the maintainers |
 | `rc` | the newest series, for the instances that test it before it is published |
 | `stable` | the last published version |
-| `edge` | a build of develop for deployment, without the tools and the tests |
 
 Not sure? Open it on `develop`. The base branch can be changed later on the pull request (Edit, next to the title).
 
