@@ -391,6 +391,21 @@ class InboxReadingTest extends InboxTestCase
 		$this->assertSame('Un café crème', trim(InboxMimeParser::parse($raw)->bodyText));
 	}
 
+	/**
+	 * A subject with « ; » is read whole: plain, encoded, folded
+	 *
+	 * @return void
+	 */
+	public function testSubjectWithSemicolon()
+	{
+		$head = "Message-ID: <reading-semicolon@inbox-test.invalid>\r\nFrom: a@inbox-test.invalid\r\nTo: ".self::BOX."\r\n";
+		$body = "\r\nContent-Type: text/plain\r\n\r\nHello\r\n";
+		$this->assertSame('Quote; urgent', InboxMimeParser::parse($head.'Subject: Quote; urgent'.$body)->subject);
+		$encoded = '=?UTF-8?B?'.base64_encode('Spécialiste robinetterie &amp; tuyauterie - ROANNE').'?=';
+		$this->assertSame('Spécialiste robinetterie &amp; tuyauterie - ROANNE', InboxMimeParser::parse($head.'Subject: '.$encoded.$body)->subject);
+		$this->assertSame('First; second part', InboxMimeParser::parse($head."Subject: First;\r\n second part".$body)->subject, 'folded');
+	}
+
 	public function testEmojiIndexed()
 	{
 		$fake = new stdClass();
