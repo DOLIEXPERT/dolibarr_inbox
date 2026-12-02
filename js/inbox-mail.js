@@ -2436,6 +2436,7 @@
 	}
 
 	function renderList() {
+		paintMultiSel();
 		const body = $('.ibx-pane--list .ibx-pane__body', S.el);
 		const scroll = body.scrollTop;
 		const anchorEl = body.querySelector('[data-mail]');
@@ -3702,7 +3703,12 @@
 	function rowIndex(id) {
 		return S.rows.findIndex(r => r.id === id);
 	}
+	/** Several mails checked: their rows keep a light background, only a mail selected alone (the open one) is framed */
+	function paintMultiSel() {
+		S.el.classList.toggle('is-multisel', S.selected.size > 1);
+	}
 	function paintSelection() {
+		paintMultiSel();
 		$$('[data-mail]', S.el).forEach(el => {
 			const id = +el.dataset.mail;
 			const sel = S.selected.has(id);

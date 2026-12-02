@@ -1,5 +1,10 @@
 # CHANGELOG INBOX FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+- FIX: the open mail stands out in the table view, also among mails coloured by a tag :   1.170.2
+  - framed with the accent on a stronger background, its light background was lost next to an « Important » row.
+  - the mails checked together keep the light background, without the frame.
+  - the focus ring of a row stays inside it, it ran over its neighbours as soon as a key was pressed (Shift).
+
 - FIX: the header of a module (addInboxHtmlHeader) may set values of the JS context :   1.170.1
   - printed after the JS context of Dolibarr, Dolibarr.setContextVars() failed there before.
 

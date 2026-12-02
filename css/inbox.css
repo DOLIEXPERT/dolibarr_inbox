@@ -486,7 +486,13 @@ html.ibx-html--app, html.ibx-html--app body { overflow: hidden; }
 .ibx-mailrow.has-tint, .ibx-mailcard.has-tint { background: color-mix(in srgb, var(--ibx-row-tint) var(--ibx-tint-mix), transparent); }
 .ibx-mailrow.has-tint:hover { background: color-mix(in srgb, var(--ibx-row-tint) var(--ibx-tint-mix), var(--ibx-bg-hover)); }
 .ibx-mailcard.has-tint:hover { background: color-mix(in srgb, var(--ibx-row-tint) var(--ibx-tint-mix), var(--ibx-accent-softer)); }
-.ibx-mailrow[aria-selected="true"], .ibx-mailrow.has-tint[aria-selected="true"] { background: var(--ibx-accent-soft); }
+/* The open mail (selected alone) framed on a stronger background: the light background of the selection could not be
+   told from the pale tint of a tag (« Important »); the mails checked together keep the light background */
+.ibx-mailrow[aria-selected="true"], .ibx-mailrow.has-tint[aria-selected="true"] {
+	background: color-mix(in srgb, var(--ibx-accent) 24%, var(--ibx-bg)); outline: 2px solid var(--ibx-accent); outline-offset: -2px;
+}
+.is-multisel .ibx-mailrow[aria-selected="true"], .is-multisel .ibx-mailrow.has-tint[aria-selected="true"] { background: var(--ibx-accent-soft); outline: 0; }
+.is-multisel .ibx-mailrow[aria-selected="true"]:focus-visible { outline: 2px solid var(--ibx-accent); }
 .ibx-mailrow.is-unread td { font-weight: 700; }
 .ibx-mailrow.is-unread td:first-child { box-shadow: inset 3px 0 0 var(--ibx-accent); }
 .ibx-mailrow--child td.ibx-mailrow__subject { padding-left: 1.625rem; }
@@ -1135,7 +1141,8 @@ textarea.ibx-field { min-height: 6rem; padding: var(--ibx-s2); resize: vertical;
 .ibx-mailtable th.is-sortable[aria-sort="none"]:hover .ibx-sorthead__next,
 .ibx-mailtable th.is-sortable[aria-sort="none"] .ibx-sorthead:focus-visible .ibx-sorthead__next { display: inline-flex; }
 .ibx-sorthead:focus-visible { outline: 2px solid var(--ibx-accent); }
-.ibx-mailrow:focus-visible { outline: 2px solid var(--ibx-accent); outline-offset: -2px; }
+/* Inside the row only: the common focus ring (a box-shadow outside the element) ran over the rows above and below */
+.ibx-mailrow:focus-visible { outline: 2px solid var(--ibx-accent); outline-offset: -2px; box-shadow: none; }
 /* Keyboard focus on a card = the selection border, 2px thick (an inset outline over the rounded 1px border drew a double line) */
 .ibx-mailcard:focus-visible { outline: none; border-color: var(--ibx-accent); box-shadow: inset 0 0 0 1px var(--ibx-accent); }
 .ibx-mailcard.is-unread:focus-visible { box-shadow: inset 3px 0 0 var(--ibx-accent), inset 0 0 0 1px var(--ibx-accent); }
