@@ -576,10 +576,11 @@
 	/**
 	 * Look of the setup for each theme (same computation as inboxLookTokens() in lib/inboxapp.lib.php): the accent in
 	 * light (darker under 4.5:1 on white), a lighter tone in dark (6:1 on its background) or the one chosen, the text
-	 * on it, and the greys, pure or tinted with the hue of the accent
+	 * on it, and the greys, pure or tinted with the hue of the accent (dark: dark theme only, accent: both themes;
+	 * the dark greys follow the accent chosen for the dark theme)
 	 * @param {string} hex #rrggbb
 	 * @param {string} darkHex accent chosen for the dark theme, '' = computed
-	 * @param {string} greys neutral or accent
+	 * @param {string} greys neutral, dark or accent
 	 * @returns {object} {light: tokens, dark: tokens, auto (computed dark accent), darkContrast}
 	 */
 	function lookTokens(hex, darkHex, greys) {
@@ -631,11 +632,18 @@
 		}
 		const greyLight = Object.assign({}, GREYS.light);
 		const greyDark = Object.assign({}, GREYS.dark);
-		if (greys === 'accent') {
-			[[greyLight, 0.06], [greyDark, 0.10]].forEach(([g, sat]) => Object.keys(g).forEach(k => {
-				g[k] = hexOf(fromHsl(hsl[0], sat, toHsl(rgb(g[k]))[2]));
-			}));
+		// The dark greys take the hue of the accent of the dark theme when one is chosen (a grey accent leaves them pure)
+		const darkTint = /^#[0-9a-f]{6}$/i.test(darkHex || '') ? toHsl(rgb(darkHex)) : hsl;
+		const tints = [];
+		if (greys === 'accent' && hsl[1] >= 0.08) {
+			tints.push([greyLight, hsl[0], 0.06, 0.06]);
 		}
+		if ((greys === 'accent' || greys === 'dark') && darkTint[1] >= 0.08) {
+			tints.push([greyDark, darkTint[0], 0.20, 0.08]);
+		}
+		tints.forEach(([g, h, sat, textSat]) => Object.keys(g).forEach(k => {
+			g[k] = hexOf(fromHsl(h, k.startsWith('text') ? textSat : sat, toHsl(rgb(g[k]))[2]));
+		}));
 		const bg = rgb(greyDark.bg);
 		let dark = base;
 		for (let l = hsl[2]; contrast(dark, bg) < 6 && l < 1; l += 0.02) {
@@ -4378,7 +4386,7 @@
 			+ '<div class="ibx-notice ibx-notice--warning ibx-js-darkwarn" hidden>' + ic('warning') + '<div class="ibx-notice__text"><span class="ibx-js-darkwarntext"></span> <button type="button" class="ibx-btn ibx-btn--sm ibx-js-darkuseauto">' + th('InboxAccentDarkUseAuto') + '</button></div></div>'
 			+ '<div class="ibx-formrow__help">' + th('InboxAccentDarkHelp') + '</div></div></div>'
 			+ '<div class="ibx-formrow"><span class="ibx-formrow__label" id="g-greys-label">' + th('InboxGreys') + '</span><div><div class="ibx-inline" role="radiogroup" aria-labelledby="g-greys-label">'
-			+ ['neutral', 'accent'].map(v => '<label class="ibx-radio"><input type="radio" name="g-greys" value="' + v + '"' + ((s.INBOX_GREYS || 'neutral') === v ? ' checked' : '') + '> ' + th('InboxGreys_' + v) + '</label>').join(' ')
+			+ ['neutral', 'dark', 'accent'].map(v => '<label class="ibx-radio"><input type="radio" name="g-greys" value="' + v + '"' + ((s.INBOX_GREYS || 'dark') === v ? ' checked' : '') + '> ' + th('InboxGreys_' + v) + '</label>').join(' ')
 			+ '</div><div class="ibx-formrow__help">' + th('InboxGreysHelp') + '</div></div></div>'
 			+ '<div class="ibx-formrow"><span class="ibx-formrow__label">' + th('InboxLookPreview') + '</span><div class="ibx-apreview" aria-hidden="true">'
 			+ ['light', 'dark'].map(k => '<div class="ibx-apreview__theme" data-k="' + k + '"><div class="ibx-apreview__pane"><span class="ibx-apreview__row is-on">' + th('InboxFolderRoleInbox') + '</span><span class="ibx-apreview__row">' + th('InboxFolderRoleDrafts') + '</span><span class="ibx-apreview__row is-hover">' + th('InboxFolderRoleSent') + '</span></div>'

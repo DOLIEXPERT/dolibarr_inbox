@@ -108,7 +108,7 @@ print '<link rel="apple-touch-icon" href="'.dol_buildpath('/inbox/img/app-192.pn
 // Searchable lists: tool of the JavaScript context, written for the core (the copy of inbox only when the core has none)
 print '<link rel="stylesheet" href="'.$asset('/css/dolibarr-combo.css').'">'."\n";
 print '<link rel="stylesheet" href="'.$asset('/css/inbox.css').'">'."\n";
-print '<style nonce="'.getNonce().'" id="ibx-accent-css">'.inboxAccentCss($accent, getDolGlobalString('INBOX_ACCENT_DARK'), getDolGlobalString('INBOX_GREYS', 'neutral')).'</style>'."\n";
+print '<style nonce="'.getNonce().'" id="ibx-accent-css">'.inboxAccentCss($accent, getDolGlobalString('INBOX_ACCENT_DARK'), getDolGlobalString('INBOX_GREYS', 'dark')).'</style>'."\n";
 // Styles of the other modules, after the ones of the application (module_parts 'inboxcss'), then their dynamic header
 // (hook addInboxHtmlHeader, context inbox): see README « Extend the application »
 inboxPrintModuleFiles('inboxcss');

@@ -45,8 +45,8 @@ function inboxGeneralSettings()
 		'INBOX_ACCENT' => array('right' => 'manager', 'default' => '#8a2b6e', 'check' => 'color'),
 		// Accent of the dark theme: '' = computed from INBOX_ACCENT (lighter, same hue)
 		'INBOX_ACCENT_DARK' => array('right' => 'manager', 'default' => '', 'check' => 'color_or_empty'),
-		// Greys of the interface: pure, or tinted with the hue of the accent
-		'INBOX_GREYS' => array('right' => 'manager', 'default' => 'neutral', 'check' => array('neutral', 'accent')),
+		// Greys of the interface: pure, tinted with the hue of the accent in the dark theme only (default) or in both
+		'INBOX_GREYS' => array('right' => 'manager', 'default' => 'dark', 'check' => array('neutral', 'dark', 'accent')),
 		'INBOX_DEFAULT_READ_MODE' => array('right' => 'manager', 'default' => 'delay', 'check' => array('immediate', 'delay', 'manual')),
 		'INBOX_DEFAULT_READ_DELAY' => array('right' => 'manager', 'default' => '3', 'check' => 'int:0:600'),
 		'INBOX_SEND_DELAY' => array('right' => 'manager', 'default' => '10', 'check' => 'int:0:120'),

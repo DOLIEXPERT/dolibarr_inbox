@@ -283,15 +283,16 @@ function inboxAppContextVars(User $user)
 /**
  * Look of the setup for each theme: the accent (INBOX_ACCENT) as it is in light (darker if it would not read on white),
  * a lighter tone of it in dark (or INBOX_ACCENT_DARK), the colour of the text written on it, and the greys: pure, or
- * tinted with the hue of the accent (INBOX_GREYS = accent). Same computation in js/inbox-settings.js (lookTokens) for
+ * tinted with the hue of the accent (INBOX_GREYS = dark: dark theme only, accent: both themes; the dark greys follow
+ * INBOX_ACCENT_DARK when it is chosen). Same computation in js/inbox-settings.js (lookTokens) for
  * the live preview. The high contrast theme keeps its own colours.
  *
  * @param string $hex     Accent #rrggbb
  * @param string $darkHex Accent of the dark theme, '' = computed
- * @param string $greys   neutral or accent
+ * @param string $greys   neutral, dark (tinted in the dark theme only) or accent (both themes)
  * @return array{light:array<string,string>,dark:array<string,string>,auto:string,darkContrast:float} Tokens (without --ibx-)
  */
-function inboxLookTokens($hex, $darkHex = '', $greys = 'neutral')
+function inboxLookTokens($hex, $darkHex = '', $greys = 'dark')
 {
 	$rgb = function ($h) {
 		$h = ltrim((string) $h, '#');
@@ -349,17 +350,28 @@ function inboxLookTokens($hex, $darkHex = '', $greys = 'neutral')
 	for ($l = $hsl[2]; $contrast($light, $white) < 4.5 && $l > 0; $l -= 0.02) {
 		$light = $fromHsl($hsl[0], $hsl[1], max(0, $l));
 	}
-	// Greys: pure, or the hue of the accent with a very low saturation (6 % light, 10 % dark)
+	// Greys: pure, or the hue of the accent with a low saturation (6 % light, 20 % dark, texts 8 % so that they keep
+	// their contrast); dark = tinted in the dark theme only
 	$greyLight = array('bg-pane' => '#f7f7f8', 'bg-sunken' => '#efeff1', 'bg-hover' => '#e9e9ec', 'border' => '#dddde1', 'border-strong' => '#c1c1c7', 'text' => '#18181b', 'text-muted' => '#53535a', 'text-faint' => '#86868e');
 	$greyDark = array('bg' => '#18181b', 'bg-pane' => '#1f1f23', 'bg-sunken' => '#131316', 'bg-hover' => '#2a2a2f', 'border' => '#34343a', 'border-strong' => '#48484f', 'text' => '#e7e7ea', 'text-muted' => '#a5a5ad', 'text-faint' => '#76767e');
-	if ($greys === 'accent') {
-		foreach (array(array(&$greyLight, 0.06), array(&$greyDark, 0.10)) as $g) {
-			foreach ($g[0] as $k => $v) {
-				$g[0][$k] = $hexOf($fromHsl($hsl[0], $g[1], $toHsl($rgb($v))[2]));
-			}
-		}
-		unset($g);
+	// The dark greys take the hue of the accent of the dark theme when one is chosen (a grey accent leaves them pure)
+	$darkTint = $hsl;
+	if (preg_match('/^#[0-9a-f]{6}$/i', (string) $darkHex)) {
+		$darkTint = $toHsl($rgb($darkHex));
 	}
+	$tints = array();
+	if ($greys === 'accent' && $hsl[1] >= 0.08) {
+		$tints[] = array(&$greyLight, $hsl[0], 0.06, 0.06);
+	}
+	if (($greys === 'accent' || $greys === 'dark') && $darkTint[1] >= 0.08) {
+		$tints[] = array(&$greyDark, $darkTint[0], 0.20, 0.08);
+	}
+	foreach ($tints as $g) {
+		foreach ($g[0] as $k => $v) {
+			$g[0][$k] = $hexOf($fromHsl($g[1], strpos($k, 'text') === 0 ? $g[3] : $g[2], $toHsl($rgb($v))[2]));
+		}
+	}
+	unset($g, $tints);
 	// Dark theme: lighter until 6:1 on its background
 	$bg = $rgb($greyDark['bg']);
 	$dark = $base;
@@ -386,10 +398,10 @@ function inboxLookTokens($hex, $darkHex = '', $greys = 'neutral')
  *
  * @param string $hex     Accent #rrggbb
  * @param string $darkHex Accent of the dark theme, '' = computed
- * @param string $greys   neutral or accent
+ * @param string $greys   neutral, dark (tinted in the dark theme only) or accent (both themes)
  * @return string CSS
  */
-function inboxAccentCss($hex, $darkHex = '', $greys = 'neutral')
+function inboxAccentCss($hex, $darkHex = '', $greys = 'dark')
 {
 	$t = inboxLookTokens($hex, $darkHex, $greys);
 	$css = function ($set) {

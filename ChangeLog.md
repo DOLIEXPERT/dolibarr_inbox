@@ -1,5 +1,10 @@
 # CHANGELOG INBOX FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+- NEW: the dark theme is tinted with the accent by default, with the hue of its own accent when one is chosen :   1.169.0
+  - setting « Greys »: neutral, tinted in the dark theme (default) or in both themes.
+  - backgrounds and borders more tinted in dark (20 %), the texts barely, so that they keep their contrast.
+  - an instance that chose neutral greys keeps them.
+
 - FIX: a subject with « ; » is read whole, its end was lost in the reading :   1.168.2
   - « Quote; urgent » showed « Quote », a subject with « &amp; » ended on « &amp ».
   - the subject is read from the raw header, the library cut every header at its first « ; ».
