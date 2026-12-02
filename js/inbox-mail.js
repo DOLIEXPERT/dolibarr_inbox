@@ -10682,16 +10682,28 @@
 	 * @returns {string} Value, '' when the file may not leave by a drag
 	 */
 	function dragOutUrl(m, a) {
+		const f = dragOutFile(m, a);
+		// The colon separates the three fields
+		return f ? 'application/octet-stream:' + f.name.replace(/:/g, '_') + ':' + f.url : '';
+	}
+
+	/**
+	 * The file an attachment dragged out of inbox gives (1.171.1): its name and its absolute url, null when it may not
+	 * leave by a drag (same rules as dragOutUrl()). Also given as application/x-inbox-file to a page of Dolibarr
+	 * (js/inbox-dropfile.js): DownloadURL makes a file only for the system, a page of the browser gets none.
+	 * @param {object} m Mail
+	 * @param {object} a Attachment
+	 * @returns {{name: string, url: string}|null} File
+	 */
+	function dragOutFile(m, a) {
 		if (!a || m.compose || !m.scan || m.scan.pending || !m.scan.parts) {
-			return '';
+			return null;
 		}
 		const v = m.scan.parts.find(p => +p.part === +a.part);
 		if (!v || v.blocked || v.warn || a.fraud || (v.warnings || []).length || (a.warnings || []).length) {
-			return '';
+			return null;
 		}
-		// The colon separates the three fields
-		const name = String(a.name || 'file').replace(/[:\\/]/g, '_');
-		return 'application/octet-stream:' + name + ':' + new URL(attUrl(m, a, 'download'), location.href).href;
+		return { name: String(a.name || 'file').replace(/[\\/]/g, '_'), url: new URL(attUrl(m, a, 'download'), location.href).href };
 	}
 
 	function attUrl(m, a, mode, force) {
@@ -13192,6 +13204,8 @@
 			const out = dragOutUrl(m, S.attDrag.a);
 			if (out) {
 				e.dataTransfer.setData('DownloadURL', out);
+				// For a drop area of a card of Dolibarr in another window or tab (js/inbox-dropfile.js)
+				e.dataTransfer.setData('application/x-inbox-file', JSON.stringify(dragOutFile(m, S.attDrag.a)));
 			}
 		});
 		readPaneEl.addEventListener('dragend', () => {

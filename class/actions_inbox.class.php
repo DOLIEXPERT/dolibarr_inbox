@@ -86,6 +86,11 @@ class ActionsInbox
 		if (!isModEnabled('inbox') || empty($user->id) || !empty($user->socid) || !$user->hasRight('inbox', 'webmail', 'use') || empty($conf->use_javascript_ajax)) {
 			return 0;
 		}
+		$langs->load('inbox@inbox');
+		$nonce = function_exists('getNonce') ? ' nonce="'.getNonce().'"' : '';
+		// An attachment of inbox dropped on the drop area of a card (1.171.1): the browser gives the page no file
+		$this->resprints = '<script'.$nonce.' src="'.dol_escape_htmltag(dol_buildpath('/inbox/js/inbox-dropfile.js', 1).'?v='.((int) @filemtime(dol_buildpath('/inbox/js/inbox-dropfile.js', 0)))).'"';
+		$this->resprints .= ' data-error="'.dol_escape_htmltag($langs->trans('InboxDropFileError')).'" defer></script>';
 		dol_include_once('/inbox/class/inboxnotification.class.php');
 		$params = new InboxUserParam($this->db);
 		if ($params->get($user, 'count_in_dolibarr') !== '1') {
@@ -96,7 +101,6 @@ class ActionsInbox
 			return 0;
 		}
 		$count = $notify->mailCount($user)['mails'];
-		$langs->load('inbox@inbox');
 		$url = dol_buildpath('/inbox/index.php', 1);
 		$label = $langs->trans('InboxTopbarUnread', '%s');
 		$none = $langs->trans('InboxTopbarNone');
@@ -108,8 +112,8 @@ class ActionsInbox
 		// display, not the attribute hidden: .badge of the theme forces its display
 		$out .= '<span class="badge badge-danger inbox-topbar__badge" style="position:relative;top:-0.6em;left:-0.4em;font-size:0.65em'.($count > 0 ? '' : ';display:none').'">'.($count > 99 ? '99+' : $count).'</span>';
 		$out .= '</a></div>';
-		$out .= '<script'.(function_exists('getNonce') ? ' nonce="'.getNonce().'"' : '').' src="'.dol_escape_htmltag(dol_buildpath('/inbox/js/inbox-topbar.js', 1).'?v='.((int) @filemtime(dol_buildpath('/inbox/js/inbox-topbar.js', 0)))).'" defer></script>';
-		$this->resprints = $out;
+		$out .= '<script'.$nonce.' src="'.dol_escape_htmltag(dol_buildpath('/inbox/js/inbox-topbar.js', 1).'?v='.((int) @filemtime(dol_buildpath('/inbox/js/inbox-topbar.js', 0)))).'" defer></script>';
+		$this->resprints .= $out;
 
 		return 0;
 	}

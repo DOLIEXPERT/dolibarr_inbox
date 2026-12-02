@@ -1792,6 +1792,7 @@ InboxCountBox = Gezählt
 InboxNewMailNotify = Neue E-Mails melden
 InboxTopbarUnread = Inbox: %s ungelesene E-Mail(s)
 InboxTopbarNone = Inbox: keine ungelesene E-Mail
+InboxDropFileError = Inbox: der Anhang konnte nicht hinzugefügt werden, laden Sie ihn herunter und legen Sie dann die Datei ab
 InboxNotifMailSubject = Inbox: %s nicht gesehene Benachrichtigung(en)
 InboxNotifMailIntro = Sie haben %s nicht gesehene Benachrichtigung(en) in inbox:
 InboxNotifMailOpen = inbox öffnen

@@ -1792,6 +1792,7 @@ InboxCountBox = Counted
 InboxNewMailNotify = Tell the new emails
 InboxTopbarUnread = Inbox: %s unread email(s)
 InboxTopbarNone = Inbox: no unread email
+InboxDropFileError = Inbox: the attachment could not be added, use its download button then drop the file
 InboxNotifMailSubject = Inbox: %s notification(s) not seen
 InboxNotifMailIntro = You have %s notification(s) not seen in inbox:
 InboxNotifMailOpen = Open inbox

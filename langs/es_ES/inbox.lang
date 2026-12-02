@@ -1792,6 +1792,7 @@ InboxCountBox = Contado
 InboxNewMailNotify = Avisar de los correos nuevos
 InboxTopbarUnread = Inbox: %s correo(s) no leído(s)
 InboxTopbarNone = Inbox: ningún correo no leído
+InboxDropFileError = Inbox: no se pudo añadir el adjunto, descárguelo y luego suelte el archivo
 InboxNotifMailSubject = Inbox: %s notificación(es) no vista(s)
 InboxNotifMailIntro = Tiene %s notificación(es) no vista(s) en inbox:
 InboxNotifMailOpen = Abrir inbox

@@ -1792,6 +1792,7 @@ InboxCountBox = Contata
 InboxNewMailNotify = Avvisa delle nuove mail
 InboxTopbarUnread = Inbox: %s mail non lette
 InboxTopbarNone = Inbox: nessuna mail non letta
+InboxDropFileError = Inbox: impossibile aggiungere l'allegato, scaricalo e poi trascina il file
 InboxNotifMailSubject = Inbox: %s notifiche non viste
 InboxNotifMailIntro = Hai %s notifiche non viste in inbox:
 InboxNotifMailOpen = Apri inbox

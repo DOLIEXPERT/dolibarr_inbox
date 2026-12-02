@@ -1792,6 +1792,7 @@ InboxCountBox = Comptée
 InboxNewMailNotify = Prévenir des nouveaux mails
 InboxTopbarUnread = Inbox : %s mail(s) non lu(s)
 InboxTopbarNone = Inbox : aucun mail non lu
+InboxDropFileError = Inbox : la pièce jointe n'a pas pu être ajoutée, téléchargez-la puis déposez le fichier
 InboxNotifMailSubject = Inbox : %s notification(s) non vue(s)
 InboxNotifMailIntro = Vous avez %s notification(s) non vue(s) dans inbox :
 InboxNotifMailOpen = Ouvrir inbox
