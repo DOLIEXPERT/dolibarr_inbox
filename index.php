@@ -109,18 +109,19 @@ print '<link rel="apple-touch-icon" href="'.dol_buildpath('/inbox/img/app-192.pn
 print '<link rel="stylesheet" href="'.$asset('/css/dolibarr-combo.css').'">'."\n";
 print '<link rel="stylesheet" href="'.$asset('/css/inbox.css').'">'."\n";
 print '<style nonce="'.getNonce().'" id="ibx-accent-css">'.inboxAccentCss($accent, getDolGlobalString('INBOX_ACCENT_DARK'), getDolGlobalString('INBOX_GREYS', 'dark')).'</style>'."\n";
-// Styles of the other modules, after the ones of the application (module_parts 'inboxcss'), then their dynamic header
-// (hook addInboxHtmlHeader, context inbox): see README « Extend the application »
+// Styles of the other modules, after the ones of the application (module_parts 'inboxcss')
 inboxPrintModuleFiles('inboxcss');
+if (!inboxPrintJsContext($vars)) {
+	print '</head><body class="ibx-doc"><p class="ibx-notice ibx-notice--error">'.dol_escape_htmltag($langs->trans('InboxNeedBackportDolContext')).'</p></body></html>';
+	exit;
+}
+// Dynamic header of the other modules (hook addInboxHtmlHeader, context inbox), after the JS context of Dolibarr so
+// that they may call Dolibarr.setContextVars() there: see doc/dev/extend-application.md
 $hookmanager->initHooks(array('inbox'));
 $parameters = array();
 $reshook = $hookmanager->executeHooks('addInboxHtmlHeader', $parameters);
 if ($reshook >= 0 && !empty($hookmanager->resPrint)) {
 	print $hookmanager->resPrint."\n";
-}
-if (!inboxPrintJsContext($vars)) {
-	print '</head><body class="ibx-doc"><p class="ibx-notice ibx-notice--error">'.dol_escape_htmltag($langs->trans('InboxNeedBackportDolContext')).'</p></body></html>';
-	exit;
 }
 print '<script nonce="'.getNonce().'" src="'.$asset('/js/dolibarr-combo.js').'" defer></script>'."\n";
 print '<script nonce="'.getNonce().'" src="'.$asset('/js/inbox.js').'" defer></script>'."\n";

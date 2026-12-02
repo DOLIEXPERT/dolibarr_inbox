@@ -14,6 +14,8 @@ $this->module_parts = array(
 Dynamic header (CSS computed from a setting...): hook `addInboxHtmlHeader`, context `inbox`, printed before
 `</head>` like `addHtmlHeader` of Dolibarr (`$this->resprints`, `getNonce()` on the `<style>` and `<script>`). Own
 name on purpose: the modules on `addHtmlHeader` (often context `all`, code for jQuery) never enter the application.
+Since 1.170.1 it comes after the JS context of Dolibarr: your header may call `Dolibarr.setContextVars()`, then
+load a script with `defer` that reads the values (the scripts of `inboxjs` are loaded after it).
 
 HTML built by a script of a module: `Dolibarr.tools.inbox.html` is a tagged template that escapes every value, so
 that a value of a mail or of a user never becomes HTML by mistake; HTML already safe passes through
