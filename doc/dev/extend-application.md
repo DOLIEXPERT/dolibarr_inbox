@@ -178,6 +178,46 @@ module actions (`inboxMailActions`) are the widget `mail_actions` in the same wa
 A block of the panel is for a short summary. For a rich content (figures, charts, lists), prefer a column of the
 strip (below): it is read only when the user opens it, never at each mail opened.
 
+## Spaces of a module in the rail
+
+A space is a whole screen of the application, beside the mail and the settings, with its icon in the rail on the
+left. A module registers it from its script (`inboxjs`); inbox creates its container once, keeps it when the user
+goes to another space, and gives the route that follows its name (`#/mymodule/12` gives `parts = ['12']`):
+
+```js
+const I = Dolibarr.tools.inbox;
+I.registerSpace({
+	id: 'mymodule',                 // [a-z0-9_-], the address #/mymodule
+	icon: 'thread',                 // usage name of the sprite (dev/icons.json), or iconHtml below
+	label: () => I.t('MyModuleLabel'),
+	place: 'tools',                 // 'top' (default, under the mail), 'tools' (above the switch of the theme), 'bottom'
+	render(el, route) {             // el: its container, route.parts: what follows #/mymodule
+		el.innerHTML = I.html`<div class="mymodule-space">...</div>`;
+	},
+	refresh(msg) {},                // optional: a change pushed by the server, while the space is shown
+	menu: () => [                   // optional: right click, Menu key or long press on its icon
+		{ header: I.t('MyModuleLabel') },
+		{ label: I.t('MyModuleMarkRead'), icon: 'check', run: () => markAllRead() },
+		{ sep: true },
+		{ label: I.t('MyModuleHide'), icon: 'logout', run: () => hide() },
+	],
+	destroy() {},                   // optional: called by unregisterSpace()
+});
+I.railBadge('mymodule', 3);         // a number (99+ above 99), true for a dot, 0 to hide it
+I.unregisterSpace('mymodule');      // icon and container taken away, back to the mail when it was shown
+```
+
+- `iconHtml`: your own icon when the sprite has none for you, an inline SVG written in your script (never a value
+  of a user or of the server): `<svg class="ibx-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2" aria-hidden="true">...</svg>`, drawn with strokes as the icons of inbox (Tabler outline).
+- The menu is drawn by inbox (the same as every menu of the application): give only the items, `run` is called
+  with the click. A space without `menu` keeps the menu of the browser.
+- A space may be registered after the rail is drawn (the user turns it on again in the settings of the module): its
+  icon appears at once, no reload.
+- The badge is in the accent colour and goes into the label of the icon (« Label (3) »); keep it for what waits
+  for the user, the bell of inbox already says the notifications.
+- Draw with the variables of the application (above) so that the space follows the themes and the accent.
+
 ## Columns of a module in the strip on the right
 
 Since 1.153.0 the strip on the right of the mail space (Dolibarr, Overview, Today) takes the columns of the modules,

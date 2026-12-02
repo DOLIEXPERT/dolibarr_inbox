@@ -1,5 +1,9 @@
 # CHANGELOG INBOX FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+- NEW: a module may put its space next to the switch of the theme, with a menu and a badge on its icon :   1.170.0
+  - place 'tools' of registerSpace(), menu() on a right click, the Menu key or a long press, drawn by inbox.
+  - I.railBadge() (number or dot), I.unregisterSpace(), a space registered after the rail gets its icon at once.
+
 - NEW: the dark theme is tinted with the accent by default, with the hue of its own accent when one is chosen :   1.169.0
   - setting « Greys »: neutral, tinted in the dark theme (default) or in both themes.
   - backgrounds and borders more tinted in dark (20 %), the texts barely, so that they keep their contrast.

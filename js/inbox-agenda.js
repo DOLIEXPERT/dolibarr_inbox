@@ -555,8 +555,8 @@
 		b.setAttribute('aria-label', t('InboxAgendaPanel'));
 		b.setAttribute('aria-expanded', 'false');
 		b.innerHTML = ic('today') + '<span class="ibx-latemark" aria-hidden="true" hidden>' + ic('warning') + '</span>';
-		const theme = $('.ibx-js-themeswitch', rail);
-		rail.insertBefore(b, theme || null);
+		// Above the spaces of the tools (place 'tools'), which stay next to the switch of the theme
+		rail.insertBefore(b, $('.ibx-rail__item--tool', rail) || $('.ibx-js-themeswitch', rail) || null);
 		b.addEventListener('click', () => {
 			// From another space: back to the mail, the panel open
 			if (I.route().space !== 'mail') {

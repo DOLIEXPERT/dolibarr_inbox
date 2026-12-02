@@ -681,11 +681,108 @@
 	// ---------- Spaces and router ----------
 	/**
 	 * A space: {id, icon, label, render(container, route), refresh(msg)}. Its container is created once and kept:
-	 * coming back to a space shows it as it was left. Other modules may add spaces with registerSpace() (later lots).
+	 * coming back to a space shows it as it was left. Other modules add theirs with registerSpace() (doc/dev/
+	 * extend-application.md), optionally with:
+	 * - place: 'top' (default, under the mail), 'tools' (1.170.0: above the switch of the theme) or 'bottom' (above
+	 *   the return to Dolibarr; `bottom: true` is the same);
+	 * - menu(): items of I.menu() shown by a right click, the Menu key or a long press on its icon (1.170.0);
+	 * - iconHtml: its own SVG instead of an icon of the sprite (written by the module, never a value of a user);
+	 * - destroy(): called when the space is taken away (unregisterSpace).
+	 * A space registered after the rail is built gets its icon at once.
 	 */
 	const spaces = [];
+	function placeOf(space) {
+		return ['top', 'tools', 'bottom'].includes(space.place) ? space.place : (space.bottom ? 'bottom' : 'top');
+	}
+	function railSpaceButton(id) {
+		return $$('.ibx-rail [data-space]').find(b => b.dataset.space === String(id)) || null;
+	}
+	/** Icon of a space in the rail, in its place: before the spacer, the switch of the theme or the return to Dolibarr */
+	function insertRailItem(rail, space) {
+		const place = placeOf(space);
+		const before = place === 'top' ? $('.ibx-rail__spacer', rail) : place === 'tools' ? $('.ibx-js-themeswitch', rail) : $('.ibx-js-backtodoli', rail);
+		const a = document.createElement('a');
+		a.className = 'ibx-rail__item' + (place === 'tools' ? ' ibx-rail__item--tool' : '');
+		a.href = '#/' + encodeURIComponent(space.id);
+		a.dataset.space = space.id;
+		a.innerHTML = (typeof space.iconHtml === 'string' && space.iconHtml ? space.iconHtml : ic(space.icon)) + '<span class="ibx-rail__badge ibx-rail__badge--space" aria-hidden="true" hidden></span>';
+		rail.insertBefore(a, before || null);
+		// The rail may not be in the page yet (first drawing): the label and the badge painted on the icon itself
+		paintRailBadge(space, a);
+		if (router.current && router.current.id === space.id) {
+			a.setAttribute('aria-current', 'page');
+		}
+	}
 	function registerSpace(space) {
+		if (!space || !space.id || spaces.some(s => s.id === space.id)) {
+			return false;
+		}
 		spaces.push(space);
+		const rail = $('.ibx-rail');
+		if (rail) {
+			insertRailItem(rail, space);
+		}
+		return true;
+	}
+	/**
+	 * Takes a space away (its icon, its container): back to the mail when it is shown. The mail space stays.
+	 * @param {string} id
+	 * @returns {boolean} false when there is no such space
+	 */
+	function unregisterSpace(id) {
+		const i = spaces.findIndex(s => s.id === id);
+		if (i < 0 || id === 'mail') {
+			return false;
+		}
+		const space = spaces[i];
+		spaces.splice(i, 1);
+		const b = railSpaceButton(id);
+		if (b) {
+			b.remove();
+		}
+		if (typeof space.destroy === 'function') {
+			try {
+				space.destroy();
+			} catch (e) {
+				// a broken module never stops inbox
+			}
+		}
+		if (space.el) {
+			space.el.remove();
+			space.el = null;
+		}
+		if (router.current === space) {
+			router.current = null;
+			router.go('#/mail');
+		}
+		return true;
+	}
+	/**
+	 * Badge of a space on its icon: a number (99+ above 99), true for a dot, 0 or false for none
+	 * @param {string} id
+	 * @param {number|boolean} value
+	 */
+	function railBadge(id, value) {
+		const space = spaces.find(s => s.id === id);
+		if (space) {
+			space.badge = value;
+			paintRailBadge(space);
+		}
+	}
+	function paintRailBadge(space, button) {
+		const b = button || railSpaceButton(space.id);
+		if (!b) {
+			return;
+		}
+		const v = space.badge;
+		const n = typeof v === 'number' ? Math.max(0, Math.floor(v)) : (v ? -1 : 0);
+		const badge = $('.ibx-rail__badge', b);
+		badge.hidden = n === 0;
+		badge.classList.toggle('ibx-rail__badge--dot', n < 0);
+		badge.textContent = n > 0 ? (n > 99 ? '99+' : String(n)) : '';
+		const label = space.label() + (n > 0 ? ' (' + n + ')' : '');
+		b.title = label;
+		b.setAttribute('aria-label', label);
 	}
 
 	const router = {
@@ -757,17 +854,85 @@
 		const rail = document.createElement('nav');
 		rail.className = 'ibx-rail';
 		rail.setAttribute('aria-label', t('InboxSpaces'));
-		rail.innerHTML = spaces.filter(s => !s.bottom).map(s => '<a class="ibx-rail__item" href="#/' + esc(s.id) + '" data-space="' + esc(s.id) + '" title="' + esc(s.label()) + '" aria-label="' + esc(s.label()) + '">' + ic(s.icon) + '</a>').join('')
-			+ '<span class="ibx-rail__spacer"></span>'
+		rail.innerHTML = '<span class="ibx-rail__spacer"></span>'
 			// Light / dark in one click (the choice of My account, saved), above the bell
 			+ '<button type="button" class="ibx-rail__item ibx-js-themeswitch" role="switch" aria-checked="false">' + ic('theme-dark', 'ibx-rail__moon') + ic('theme-light', 'ibx-rail__sun') + '</button>'
 			// The bell of the notifications (js/inbox-notify.js), above the buttons of the bottom
 			+ '<button type="button" class="ibx-rail__item ibx-js-bell" aria-haspopup="dialog" aria-expanded="false" title="' + th('InboxNotifications') + '" aria-label="' + th('InboxNotifications') + '">'
 			+ ic('bell') + '<span class="ibx-rail__badge" aria-hidden="true" hidden></span></button>'
-			+ spaces.filter(s => s.bottom).map(s => '<a class="ibx-rail__item" href="#/' + esc(s.id) + '" data-space="' + esc(s.id) + '" title="' + esc(s.label()) + '" aria-label="' + esc(s.label()) + '">' + ic(s.icon) + '</a>').join('')
-			+ '<a class="ibx-rail__item" href="' + esc(ctx('INBOX_DOLIBARR_URL', '/')) + '" title="' + th('InboxBackToDolibarr') + '" aria-label="' + th('InboxBackToDolibarr') + '">' + ic('logout') + '</a>';
+			+ '<a class="ibx-rail__item ibx-js-backtodoli" href="' + esc(ctx('INBOX_DOLIBARR_URL', '/')) + '" title="' + th('InboxBackToDolibarr') + '" aria-label="' + th('InboxBackToDolibarr') + '">' + ic('logout') + '</a>';
+		// The spaces in their places (top, tools, bottom), in the order of their registration
+		spaces.forEach(s => insertRailItem(rail, s));
 		app.prepend(rail);
 		bindThemeSwitch($('.ibx-js-themeswitch', rail));
+		bindRailMenus(rail);
+	}
+
+	/**
+	 * Menu of a space on its icon (space.menu()): right click, Menu key or Shift+F10, long press on a touch screen
+	 * @param {HTMLElement} rail
+	 */
+	function bindRailMenus(rail) {
+		const open = (btn, at) => {
+			const space = spaces.find(s => s.id === btn.dataset.space);
+			if (!space || typeof space.menu !== 'function' || typeof inbox.menu !== 'function') {
+				return false;
+			}
+			let items = [];
+			try {
+				items = (space.menu() || []).filter(Boolean);
+			} catch (e) {
+				items = [];
+			}
+			if (!items.length) {
+				return false;
+			}
+			const r = btn.getBoundingClientRect();
+			inbox.menu(btn, items, at || { x: r.right + 4, y: r.top });
+			return true;
+		};
+		rail.addEventListener('contextmenu', e => {
+			const btn = e.target.closest('[data-space]');
+			if (btn && open(btn, { x: e.clientX, y: e.clientY })) {
+				e.preventDefault();
+			}
+		});
+		rail.addEventListener('keydown', e => {
+			const btn = e.target.closest('[data-space]');
+			if (btn && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && open(btn, null)) {
+				e.preventDefault();
+			}
+		});
+		// Touch: long press (500 ms) without moving; the click that follows does not open the space
+		let press = null;
+		let opened = false;
+		rail.addEventListener('pointerdown', e => {
+			const btn = e.pointerType === 'touch' ? e.target.closest('[data-space]') : null;
+			if (!btn) {
+				return;
+			}
+			const x = e.clientX;
+			const y = e.clientY;
+			press = { x, y, timer: setTimeout(() => {
+				press = null;
+				opened = open(btn, { x, y });
+			}, 500) };
+		});
+		const cancel = e => {
+			if (press && (!e || e.type !== 'pointermove' || Math.abs(e.clientX - press.x) > 8 || Math.abs(e.clientY - press.y) > 8)) {
+				clearTimeout(press.timer);
+				press = null;
+			}
+		};
+		rail.addEventListener('pointermove', cancel);
+		rail.addEventListener('pointerup', () => cancel());
+		rail.addEventListener('pointercancel', () => cancel());
+		rail.addEventListener('click', e => {
+			if (opened) {
+				opened = false;
+				e.preventDefault();
+			}
+		}, true);
 	}
 
 	/** The theme shown now is dark: forced dark, or « auto » with a dark system */
@@ -1055,7 +1220,7 @@
 
 	// ---------- Tool of the JS context ----------
 	const inbox = {
-		ctx, ctxJson, locale, size, rights, esc, html, raw, t, th, ic, api, post, upload, toast, dialog, confirmDialog, mount, changed, applyDisplay, registerSpace, channel, scope, setTitleCount, infotip, term, thTerms,
+		ctx, ctxJson, locale, size, rights, esc, html, raw, t, th, ic, api, post, upload, toast, dialog, confirmDialog, mount, changed, applyDisplay, registerSpace, unregisterSpace, railBadge, channel, scope, setTitleCount, infotip, term, thTerms,
 		go: hash => router.go(hash),
 		/** Windows of their own (1.148.0): popup = 'compose' in such a window, '' in the application */
 		popup, openWindow, wantsWindow, canOpenWindow, rememberWindow,
