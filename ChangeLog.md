@@ -1,5 +1,9 @@
 # CHANGELOG INBOX FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+- FIX: the templates of a piece inserted in a writing are offered at once :   1.170.4
+  - the list of the templates, read at the first opening of its menu, was kept: a piece inserted after it did not
+    add its templates (those of a proposal) until the writing was closed.
+
 - FIX: a link of a template whose address is a variable with a query keeps its address :   1.170.3
   - the button « sign online » of a proposal (__ONLINE_SIGN_URL__, with « & ») lost its address, then the link was
     removed: DOMAttr::$value reads entities and emptied the value, setAttribute() keeps it.
