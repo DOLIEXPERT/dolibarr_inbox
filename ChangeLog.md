@@ -1,5 +1,9 @@
 # CHANGELOG INBOX FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+- FIX: a link of a template whose address is a variable with a query keeps its address :   1.170.3
+  - the button « sign online » of a proposal (__ONLINE_SIGN_URL__, with « & ») lost its address, then the link was
+    removed: DOMAttr::$value reads entities and emptied the value, setAttribute() keeps it.
+
 - FIX: the open mail stands out in the table view, also among mails coloured by a tag :   1.170.2
   - framed with the accent on a stronger background, its light background was lost next to an « Important » row.
   - the mails checked together keep the light background, without the frame.
